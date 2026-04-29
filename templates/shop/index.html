@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block body %}
+
+{# ── Navbar (same pill nav as portfolio) ─────────────────────────────────── #}
+<nav class="nav" x-data="nav()" :class="{ 'nav-scrolled': scrolled }">
+  <div class="nav-inner">
+
+    <div class="nav-logo" @click="scrollTo('home')">
+      <span class="plumbob"></span>
+      LiveShop
+    </div>
+
+    <ul class="nav-links">
+      <li><a href="#products">Produk</a></li>
+      <li><a href="{% url 'shop:live' %}">🔴 Live</a></li>
+    </ul>
+
+    {# Cart badge — HTMX swap target after add-to-cart #}
+    {% include "components/_cart_badge.html" %}
+
+    <button class="nav-hamburger" @click="open = !open" aria-label="Toggle menu">
+      <span :style="open ? 'transform:rotate(45deg) translate(5px,5px)' : ''"></span>
+      <span :style="open ? 'opacity:0' : ''"></span>
+      <span :style="open ? 'transform:rotate(-45deg) translate(5px,-5px)' : ''"></span>
+    </button>
+
+  </div>
+
+  <div class="nav-mobile" :class="{ 'open': open }">
+    <a href="#products" @click="open=false">Produk</a>
+    <a href="{% url 'shop:live' %}" @click="open=false">🔴 Live</a>
+  </div>
+</nav>
+
+{# ── Cart Drawer (Alpine-controlled, HTMX-loaded) ─────────────────────────── #}
+<div class="cart-drawer-backdrop"
+     x-data
+     x-show="$store.ui.cartOpen"
+     x-transition:enter="transition ease-out duration-200"
+     x-transition:enter-start="opacity-0"
+     x-transition:enter-end="opacity-100"
+     @click="$store.ui.cartOpen = false"
+     style="display:none">
+</div>
+
+<aside class="cart-drawer glass"
+       x-data
+       x-show="$store.ui.cartOpen"
+       x-transition:enter="transition ease-out duration-300"
+       x-transition:enter-start="opacity-0 translate-x-full"
+       x-transition:enter-end="opacity-100 translate-x-0"
+       style="display:none">
+  <div class="cart-drawer-header">
+    <span>Keranjang</span>
+    <button @click="$store.ui.cartOpen = false" class="btn-close">✕</button>
+  </div>
+  <div id="cart-drawer-inner">
+    {% include "partials/_cart_sidebar.html" %}
+  </div>
+</aside>
+
+{# ── Hero ─────────────────────────────────────────────────────────────────── #}
+<section class="hero" id="home">
+  <div class="hero-inner">
+
+    <div class="glass hero-panel">
+      {% if active_event %}
+      <div class="hero-badge">🔴 Live · {{ active_event.viewer_count }} penonton</div>
+      {% else %}
+      <div class="hero-badge">✦ Belanja mudah, hemat lebih</div>
+      {% endif %}
+
+      <h1 class="hero-name">Live<br>Shopping</h1>
+      <p class="hero-role">Penawaran terbaik hanya saat live berlangsung</p>
+
+      {# Live search — triggers HTMX on typing #}
+      <div class="search-wrap">
+        <input type="search"
+               name="q"
+               value="{{ query }}"
+               placeholder="Cari produk…"
+               hx-get="{% url 'shop:index' %}"
+               hx-trigger="keyup changed delay:350ms, search"
+               hx-target="#product-grid"
+               hx-swap="outerHTML"
+               hx-indicator="#search-spin"
+               class="search-input" />
+        <span id="search-spin" class="htmx-indicator search-spin">⏳</span>
+      </div>
+    </div>
+
+    <div class="hero-stats">
+      <div class="glass stat-card">
+        <div class="stat-number">{{ products|length }}</div>
+        <div class="stat-label">Produk</div>
+      </div>
+      <div class="glass stat-card">
+        <div class="stat-number">{{ categories|length }}</div>
+        <div class="stat-label">Kategori</div>
+      </div>
+      <div class="glass stat-card">
+        <div class="stat-number">{% if active_event %}Live{% else %}Segera{% endif %}</div>
+        <div class="stat-label">Status</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+{# ── Product list ─────────────────────────────────────────────────────────── #}
+<section class="section" id="products">
+  <div class="section-inner">
+    <h2 class="section-title fade-up">Produk</h2>
+    <p class="section-sub fade-up">Tap produk untuk detail, atau langsung tambah ke keranjang.</p>
+
+    {# Category filter — HTMX swap product grid on click #}
+    <div class="filter-tabs fade-up">
+      <button class="filter-tab {% if not active_cat %}active{% endif %}"
+              hx-get="{% url 'shop:index' %}"
+              hx-target="#product-grid"
+              hx-swap="outerHTML"
+              hx-push-url="true"
+              onclick="setActiveTab(this)">Semua</button>
+      {% for cat in categories %}
+      <button class="filter-tab {% if active_cat == cat.slug %}active{% endif %}"
+              hx-get="{% url 'shop:index' %}?category={{ cat.slug }}"
+              hx-target="#product-grid"
+              hx-swap="outerHTML"
+              hx-push-url="true"
+              onclick="setActiveTab(this)">{{ cat.icon }} {{ cat.name }}</button>
+      {% endfor %}
+    </div>
+
+    {# Product grid — replaced by HTMX on filter/search #}
+    {% include "partials/_product_grid.html" %}
+
+  </div>
+</section>
+
+{# ── Toast notification ───────────────────────────────────────────────────── #}
+{% include "components/_toast.html" %}
+
+<footer class="footer">
+  <p>© 2025 LiveShop · Powered by Django + HTMX</p>
+</footer>
+
+{% endblock %}

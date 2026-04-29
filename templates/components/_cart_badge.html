@@ -1,0 +1,17 @@
+{#
+  Rendered as both a static include AND an HTMX response
+  (views.add_to_cart returns this partial after updating the cart).
+  id="cart-badge" is the HTMX swap target.
+#}
+<button id="cart-badge"
+        class="cart-badge"
+        hx-get="{% url 'shop:cart' %}"
+        hx-target="#cart-drawer-inner"
+        hx-swap="innerHTML"
+        x-on:click="cartOpen = true"
+        aria-label="Buka keranjang">
+  🛒
+  {% if cart.item_count %}
+  <span class="cart-count">{{ cart.item_count }}</span>
+  {% endif %}
+</button>

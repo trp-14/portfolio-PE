@@ -1,0 +1,67 @@
+{#
+  HTMX target: hx-target="#cart-drawer-inner"
+  Returned by cart_view(), remove_from_cart(), update_qty()
+  when HX-Request header is present.
+#}
+{% if cart.item_count %}
+
+  <h3 class="cart-title">Keranjang <span class="cart-count-label">({{ cart.item_count }})</span></h3>
+
+  <div class="cart-items">
+    {% for item in cart.items.select_related %}
+    <div class="cart-item glass" id="cart-item-{{ item.id }}">
+
+      <div class="cart-item-thumb"
+           style="background: linear-gradient(135deg, {{ item.product.gradient_from }}, {{ item.product.gradient_to }})">
+        {{ item.product.emoji }}
+      </div>
+
+      <div class="cart-item-info">
+        <div class="cart-item-name">{{ item.product.name }}</div>
+        <div class="cart-item-price">Rp {{ item.unit_price|floatformat:"0g" }}</div>
+      </div>
+
+      <div class="cart-item-actions">
+        {# Quantity stepper — HTMX on each change #}
+        <form hx-post="{% url 'shop:update_qty' item.id %}"
+              hx-target="#cart-drawer-inner"
+              hx-swap="innerHTML"
+              hx-trigger="change">
+          {% csrf_token %}
+          <input type="number" name="quantity" value="{{ item.quantity }}"
+                 min="0" max="{{ item.product.stock }}"
+                 class="qty-input" />
+        </form>
+
+        <span class="cart-item-subtotal">Rp {{ item.subtotal|floatformat:"0g" }}</span>
+
+        {# Remove button #}
+        <button hx-post="{% url 'shop:remove_from_cart' item.id %}"
+                hx-target="#cart-drawer-inner"
+                hx-swap="innerHTML"
+                class="btn-remove"
+                aria-label="Hapus">✕</button>
+      </div>
+
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="cart-footer glass">
+    <div class="cart-total">
+      <span>Total</span>
+      <strong>Rp {{ cart.total|floatformat:"0g" }}</strong>
+    </div>
+    <a href="{% url 'shop:cart' %}" class="btn btn-primary" style="width:100%;justify-content:center">
+      Checkout →
+    </a>
+  </div>
+
+{% else %}
+
+  <div class="cart-empty">
+    <p>🛒</p>
+    <p>Keranjang masih kosong.</p>
+  </div>
+
+{% endif %}

@@ -1,0 +1,309 @@
+{% extends "base.html" %}
+
+{% block body %}
+
+<!-- ── Navbar ──────────────────────────────────────────────── -->
+<nav class="nav" x-data="nav()" :class="{ 'nav-scrolled': scrolled }" id="main-nav">
+  <div class="nav-inner">
+
+    <div class="nav-logo" @click="scrollTo('home')">
+      <span class="plumbob"></span>
+      TRP
+    </div>
+
+    <ul class="nav-links">
+      <li><a :class="{ 'nav-active': activeSection === 'home' }"       @click.prevent="scrollTo('home')">Home</a></li>
+      <li><a :class="{ 'nav-active': activeSection === 'about' }"      @click.prevent="scrollTo('about')">About</a></li>
+      <li><a :class="{ 'nav-active': activeSection === 'projects' }"   @click.prevent="scrollTo('projects')">Projects</a></li>
+      <li><a :class="{ 'nav-active': activeSection === 'experience' }" @click.prevent="scrollTo('experience')">Experience</a></li>
+      <li><a :class="{ 'nav-active': activeSection === 'contact' }"    @click.prevent="scrollTo('contact')">Contact</a></li>
+    </ul>
+
+    <button class="nav-hamburger" @click="open = !open" aria-label="Toggle menu">
+      <span :style="open ? 'transform:rotate(45deg) translate(5px,5px)' : ''"></span>
+      <span :style="open ? 'opacity:0' : ''"></span>
+      <span :style="open ? 'transform:rotate(-45deg) translate(5px,-5px)' : ''"></span>
+    </button>
+
+  </div>
+
+  <!-- Mobile menu -->
+  <div class="nav-mobile" :class="{ 'open': open }">
+    <a @click.prevent="scrollTo('home')">Home</a>
+    <a @click.prevent="scrollTo('about')">About</a>
+    <a @click.prevent="scrollTo('projects')">Projects</a>
+    <a @click.prevent="scrollTo('experience')">Experience</a>
+    <a @click.prevent="scrollTo('contact')">Contact</a>
+  </div>
+</nav>
+
+<!-- ── Hero ──────────────────────────────────────────────────── -->
+<section class="hero" id="home">
+  <div class="hero-inner">
+
+    <!-- Left: glass panel -->
+    <div class="glass hero-panel">
+      <div class="hero-badge">✦ Available for opportunities</div>
+      <h1 class="hero-name">Teuku Ryan<br>Pahlevi</h1>
+      <p class="hero-role">Full-Stack Developer &amp; Product Manager</p>
+      <p class="hero-desc">
+        Jakarta-based developer with 3+ years of experience shipping React frontends,
+        C#/Python backends, and ERP systems for enterprise clients. PM bootcamp
+        graduate with a product mindset.
+      </p>
+      <div class="hero-ctas">
+        <button class="btn btn-primary"
+          onclick="document.getElementById('projects').scrollIntoView({behavior:'smooth',block:'start'})">
+          View Projects →
+        </button>
+        <button class="btn btn-outline"
+          onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth',block:'start'})">
+          Get in Touch
+        </button>
+      </div>
+    </div>
+
+    <!-- Right: stat cards -->
+    <div class="hero-stats">
+      <div class="glass stat-card">
+        <div class="stat-number">3+</div>
+        <div class="stat-label">Years Exp.</div>
+      </div>
+      <div class="glass stat-card">
+        <div class="stat-number">10+</div>
+        <div class="stat-label">Projects</div>
+      </div>
+      <div class="glass stat-card">
+        <div class="stat-number">3</div>
+        <div class="stat-label">Stacks</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── About / Skills ──────────────────────────────────────────── -->
+<section class="section" id="about">
+  <div class="section-inner">
+    <div class="about-grid">
+
+      <!-- Left: text + chips -->
+      <div class="about-text">
+        <h2 class="section-title fade-up">About Me</h2>
+        <p class="fade-up">
+          I'm a Jakarta-based full-stack developer with a strong frontend focus and
+          hands-on experience across the entire product lifecycle — from initial
+          requirements through to production deployment.
+        </p>
+        <p class="fade-up">
+          My background spans React/TypeScript SPAs for enterprise banking,
+          C# and Python backend services, and Odoo ERP implementations for
+          manufacturing and retail clients.
+        </p>
+        <p class="fade-up">
+          In 2024 I completed a Product Management bootcamp at Purwadhika,
+          bridging the gap between technical execution and product strategy.
+        </p>
+        <div class="about-chips fade-up">
+          <span class="about-chip">📍 Jakarta, Indonesia</span>
+          <span class="about-chip">🕐 WIB (UTC+7)</span>
+          <span class="about-chip">💼 Open to roles</span>
+          <span class="about-chip">🤝 Freelance OK</span>
+        </div>
+      </div>
+
+      <!-- Right: 2×2 skill cards -->
+      <div class="skills-2x2">
+        {% for skill in skills %}
+        <div class="glass skill-card fade-up">
+          <div class="skill-icon">{{ skill.icon }}</div>
+          <div class="skill-category">{{ skill.category }}</div>
+          <div class="skill-tags">
+            {% for item in skill.items_list %}
+            <span class="skill-tag">{{ item }}</span>
+            {% endfor %}
+          </div>
+        </div>
+        {% empty %}
+        <p style="color:var(--text-muted)">No skills found.</p>
+        {% endfor %}
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── Projects ────────────────────────────────────────────────── -->
+<section class="section" id="projects" x-data="projectFilter()">
+  <div class="section-inner">
+    <h2 class="section-title fade-up">Projects</h2>
+    <p class="section-sub fade-up">Selected work across industries and stacks.</p>
+
+    <!-- Filter tabs -->
+    <div class="filter-tabs fade-up">
+      <button class="filter-tab" :class="{ 'active': active === 'all' }"      @click="active = 'all'">All</button>
+      <button class="filter-tab" :class="{ 'active': active === 'frontend' }" @click="active = 'frontend'">Frontend</button>
+      <button class="filter-tab" :class="{ 'active': active === 'erp' }"      @click="active = 'erp'">ERP</button>
+      <button class="filter-tab" :class="{ 'active': active === 'backend' }"  @click="active = 'backend'">Backend</button>
+    </div>
+
+    <div class="projects-grid">
+      {% for project in projects %}
+      <div class="glass project-card fade-up"
+           x-show="active === 'all' || active === '{{ project.type_key }}'"
+           x-transition:enter="transition ease-out duration-300"
+           x-transition:enter-start="opacity-0 scale-95"
+           x-transition:enter-end="opacity-100 scale-100"
+           x-transition:leave="transition ease-in duration-200"
+           x-transition:leave-start="opacity-100 scale-100"
+           x-transition:leave-end="opacity-0 scale-95">
+        <div class="project-thumb"
+             style="background: linear-gradient(135deg, {{ project.gradient_from }}, {{ project.gradient_to }})">
+          <span style="position:relative;z-index:1">{{ project.emoji }}</span>
+        </div>
+        <div class="project-body">
+          <div class="project-type">{{ project.type_display }}</div>
+          <div class="project-name">{{ project.name }}</div>
+          <p class="project-desc">{{ project.description }}</p>
+          <div class="project-tags">
+            {% for tag in project.tags_list %}
+            <span class="project-tag">{{ tag }}</span>
+            {% endfor %}
+          </div>
+          {% if project.link %}
+          <a class="project-link" href="{{ project.link }}" target="_blank" rel="noopener">
+            View Project <span>→</span>
+          </a>
+          {% else %}
+          <span class="project-link" style="opacity:0.45;cursor:default">Internal / NDA</span>
+          {% endif %}
+        </div>
+      </div>
+      {% empty %}
+      <p style="color:var(--text-muted)">No projects found.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ── Experience ──────────────────────────────────────────────── -->
+<section class="section" id="experience">
+  <div class="section-inner">
+    <h2 class="section-title fade-up">Experience</h2>
+    <p class="section-sub fade-up">Where I've worked and what I've built.</p>
+
+    <div class="timeline">
+      {% for exp in experiences %}
+      <div class="glass timeline-item fade-up">
+        <div class="timeline-year">{{ exp.year_range }}</div>
+        <div class="timeline-role">{{ exp.role }}</div>
+        <div class="timeline-company">{{ exp.company }}</div>
+        <p class="timeline-desc">{{ exp.description }}</p>
+      </div>
+      {% empty %}
+      <p style="color:var(--text-muted)">No experience entries found.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ── Contact ─────────────────────────────────────────────────── -->
+<section class="section" id="contact">
+  <div class="section-inner">
+    <h2 class="section-title fade-up">Get in Touch</h2>
+    <p class="section-sub fade-up">Have a project in mind or just want to say hello?</p>
+
+    <div class="contact-dark fade-up">
+      <div class="contact-grid">
+
+        <!-- Left: info panel -->
+        <div class="contact-info">
+          <h3>Let's Work Together</h3>
+          <p>I'm open to freelance projects, full-time roles, and interesting collaborations. Reach out and let's explore what we can build.</p>
+          <div class="contact-detail">
+            <div class="contact-detail-icon">📍</div>
+            Jakarta, Indonesia
+          </div>
+          <div class="contact-detail">
+            <div class="contact-detail-icon">✉️</div>
+            tryanp_work@hotmail.com
+          </div>
+          <div class="contact-detail">
+            <div class="contact-detail-icon">⏰</div>
+            WIB (UTC+7) · Mon–Fri
+          </div>
+        </div>
+
+        <!-- Right: form -->
+        <div class="contact-form-wrap" x-data="contactForm()">
+
+          <!-- Success state -->
+          <div class="contact-success" x-show="success" x-transition>
+            <div class="contact-success-icon">🎉</div>
+            <h3>Message Sent!</h3>
+            <p>Thanks for reaching out. I'll get back to you as soon as possible.</p>
+          </div>
+
+          <!-- Form -->
+          <form @submit.prevent="submit" x-show="!success" x-transition>
+
+            <div x-show="serverError" class="server-error" x-text="serverError"></div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="contact-name">Name</label>
+                <input
+                  id="contact-name"
+                  type="text"
+                  placeholder="Your name"
+                  x-model="name"
+                  :class="{ 'field-error': errors.name }"
+                />
+                <span class="field-error-msg" x-show="errors.name" x-text="errors.name"></span>
+              </div>
+              <div class="form-group">
+                <label for="contact-email">Email</label>
+                <input
+                  id="contact-email"
+                  type="email"
+                  placeholder="your@email.com"
+                  x-model="email"
+                  :class="{ 'field-error': errors.email }"
+                />
+                <span class="field-error-msg" x-show="errors.email" x-text="errors.email"></span>
+              </div>
+            </div>
+
+            <div class="form-group form-msg-group">
+              <label for="contact-message">Message</label>
+              <textarea
+                id="contact-message"
+                rows="5"
+                placeholder="Tell me about your project or idea…"
+                x-model="message"
+                :class="{ 'field-error': errors.message }"
+              ></textarea>
+              <span class="field-error-msg" x-show="errors.message" x-text="errors.message"></span>
+            </div>
+
+            <button
+              type="submit"
+              class="btn btn-primary form-submit"
+              :disabled="loading"
+              x-text="loading ? 'Sending…' : 'Send Message →'"
+            ></button>
+
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Footer ──────────────────────────────────────────────────── -->
+<footer class="footer">
+  <p>© 2025 Teuku Ryan Pahlevi · Built with <a href="https://www.djangoproject.com/" target="_blank" rel="noopener">Django</a> &amp; <a href="https://alpinejs.dev/" target="_blank" rel="noopener">Alpine.js</a></p>
+</footer>
+
+{% endblock %}

@@ -1,0 +1,54 @@
+{# Usage: {% include "components/_product_card.html" with product=product %} #}
+<div class="glass product-card" id="product-{{ product.id }}">
+
+  <div class="product-thumb"
+       style="background: linear-gradient(135deg, {{ product.gradient_from }}, {{ product.gradient_to }})">
+    <span>{{ product.emoji }}</span>
+    {% if product.discount_percent %}
+    <span class="badge-live">-{{ product.discount_percent }}%</span>
+    {% endif %}
+  </div>
+
+  <div class="product-body">
+    {% if product.category %}
+    <div class="product-type">{{ product.category.icon }} {{ product.category.name }}</div>
+    {% endif %}
+
+    <a href="{% url 'shop:product_detail' product.slug %}" class="product-name">
+      {{ product.name }}
+    </a>
+
+    <div class="product-price">
+      {% if product.live_price %}
+        <span class="price-live">Rp {{ product.live_price|floatformat:"0g" }}</span>
+        <span class="price-original">Rp {{ product.price|floatformat:"0g" }}</span>
+      {% else %}
+        <span class="price-current">Rp {{ product.price|floatformat:"0g" }}</span>
+      {% endif %}
+    </div>
+
+    <div class="product-stock {% if not product.is_in_stock %}stock-out{% endif %}">
+      {% if product.is_in_stock %}
+        🟢 {{ product.stock }} tersisa
+      {% else %}
+        🔴 Stok habis
+      {% endif %}
+    </div>
+
+    {# HTMX — add to cart without page reload #}
+    <form hx-post="{% url 'shop:add_to_cart' product.id %}"
+          hx-target="#cart-badge"
+          hx-swap="outerHTML"
+          hx-indicator="#spin-{{ product.id }}">
+      {% csrf_token %}
+      <input type="hidden" name="quantity" value="1">
+      <button type="submit"
+              class="btn btn-primary btn-add-cart"
+              {% if not product.is_in_stock %}disabled{% endif %}>
+        <span id="spin-{{ product.id }}" class="htmx-indicator">⏳ </span>
+        + Keranjang
+      </button>
+    </form>
+  </div>
+
+</div>

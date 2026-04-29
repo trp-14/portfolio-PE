@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} — LiveShop{% endblock %}
+
+{% block body %}
+
+<nav class="nav" x-data="nav()" :class="{ 'nav-scrolled': scrolled }">
+  <div class="nav-inner">
+    <div class="nav-logo" @click="window.location='{% url 'shop:index' %}'">
+      <span class="plumbob"></span>LiveShop
+    </div>
+    <ul class="nav-links">
+      <li><a href="{% url 'shop:index' %}">← Kembali</a></li>
+    </ul>
+    {% include "components/_cart_badge.html" %}
+  </div>
+</nav>
+
+<section class="section" id="home" style="min-height:100vh;display:flex;align-items:center">
+  <div class="section-inner">
+    <div class="about-grid" style="gap:2.5rem">
+
+      {# Product thumbnail #}
+      <div class="glass"
+           style="background:linear-gradient(135deg,{{ product.gradient_from }},{{ product.gradient_to }});
+                  min-height:320px;display:flex;align-items:center;justify-content:center;
+                  font-size:8rem;border-radius:var(--radius)">
+        {{ product.emoji }}
+      </div>
+
+      {# Product info #}
+      <div>
+        {% if product.category %}
+        <div class="project-type" style="margin-bottom:.5rem">
+          {{ product.category.icon }} {{ product.category.name }}
+        </div>
+        {% endif %}
+
+        <h1 class="hero-name" style="font-size:clamp(1.8rem,4vw,2.8rem)">{{ product.name }}</h1>
+
+        <div class="product-price" style="margin:1rem 0;font-size:1.5rem;font-weight:900">
+          {% if product.live_price %}
+            <span class="price-live">Rp {{ product.live_price|floatformat:"0g" }}</span>
+            <span class="price-original" style="margin-left:.5rem">Rp {{ product.price|floatformat:"0g" }}</span>
+          {% else %}
+            <span class="price-current">Rp {{ product.price|floatformat:"0g" }}</span>
+          {% endif %}
+        </div>
+
+        <p style="color:var(--text-secondary);line-height:1.75;margin-bottom:1.5rem">
+          {{ product.description }}
+        </p>
+
+        <p class="product-stock {% if not product.is_in_stock %}stock-out{% endif %}" style="margin-bottom:1.5rem">
+          {% if product.is_in_stock %}🟢 {{ product.stock }} tersisa{% else %}🔴 Stok habis{% endif %}
+        </p>
+
+        <form hx-post="{% url 'shop:add_to_cart' product.id %}"
+              hx-target="#cart-badge"
+              hx-swap="outerHTML"
+              hx-indicator="#spin-detail"
+              style="display:flex;gap:.75rem;align-items:center">
+          {% csrf_token %}
+          <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}"
+                 class="qty-input" style="width:80px" {% if not product.is_in_stock %}disabled{% endif %} />
+          <button type="submit" class="btn btn-primary"
+                  {% if not product.is_in_stock %}disabled{% endif %}>
+            <span id="spin-detail" class="htmx-indicator">⏳ </span>
+            + Keranjang
+          </button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+{% include "components/_toast.html" %}
+
+{% endblock %}

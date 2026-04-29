@@ -1,0 +1,14 @@
+{#
+  HTMX target: hx-target="#product-grid"
+  Returned by shop_index() when HX-Request header is present.
+#}
+<div id="product-grid" class="products-grid">
+  {% for product in products %}
+    {% include "components/_product_card.html" %}
+  {% empty %}
+  <div class="empty-state glass" style="grid-column:1/-1;text-align:center;padding:3rem">
+    <p style="font-size:2rem">🔍</p>
+    <p>Produk tidak ditemukan.</p>
+  </div>
+  {% endfor %}
+</div>
